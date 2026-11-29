@@ -24,12 +24,27 @@
 
         <div class="header-actions">
             {% if logged_in %}
+
+            {% if current_user_type == "admin" %}
+            <a href="{{ url_for('admin_dashboard') }}" class="user-link">
+                Admin Dashboard
+            </a>
+            {% else %}
+            <a href="{{ url_for('account') }}" class="user-link">
+                My Account
+            </a>
+            {% endif %}
+
             <a href="{{ url_for('logout') }}" class="user-link">
                 Logout
             </a>
+
             {% else %}
             <a href="{{ url_for('login') }}" class="user-link">
                 Login
+            </a>
+            <a href="{{ url_for('create_account') }}" class="user-link">
+                Create Account
             </a>
             {% endif %}
 
@@ -38,6 +53,7 @@
                 <span class="cart-count">{{ cart_count }}</span>
             </a>
         </div>
+
     </header>
 
     <!--Display the 3 best-selling books-->

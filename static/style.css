@@ -25,15 +25,15 @@ body {
 }
 
 .book-icon {
-    width: 78px;
-    height: 78px;
+    width: 120px;
+    height: 120px;
     object-fit: cover;
     border-radius: 8px;
 }
 
 .brand h1 {
     margin: 0;
-    color: #243b32;
+    color: #2a604b;
     font-family: Georgia, serif;
     font-size: 55px;
 }
@@ -41,7 +41,7 @@ body {
 .brand span {
     display: block;
     margin-top: 5px;
-    color: #777;
+    color: #766a6a;
     font-size: 25px;
 }
 
@@ -101,9 +101,7 @@ tr:nth-child(even) {
     padding: 60px 20px;
 }
 
-/* ADDED 11/27:
-   Card used for login and registration forms.
-*/
+/* styling for login and registration forms */
 .auth-card,
 .account-card {
     width: 100%;
@@ -115,7 +113,6 @@ tr:nth-child(even) {
     box-shadow: 0 5px 16px rgba(0, 0, 0, 0.08);
 }
 
-/* ADDED 11/27 */
 .auth-card h2,
 .account-card h2 {
     margin-top: 0;
@@ -124,19 +121,16 @@ tr:nth-child(even) {
     font-size: 32px;
 }
 
-/* ADDED 11/27 */
 .auth-card p,
 .account-card p {
     color: #666666;
 }
 
-/* ADDED 11/27 */
 .auth-card form {
     display: flex;
     flex-direction: column;
 }
 
-/* ADDED 11/27 */
 .auth-card label {
     margin-top: 16px;
     margin-bottom: 6px;
@@ -144,7 +138,6 @@ tr:nth-child(even) {
     font-weight: bold;
 }
 
-/* ADDED 11/27 */
 .auth-card input {
     padding: 11px;
     border: 1px solid #cccccc;
@@ -152,7 +145,6 @@ tr:nth-child(even) {
     font-size: 15px;
 }
 
-/* ADDED 11/27 */
 .auth-button {
     display: inline-block;
     margin-top: 25px;
@@ -168,18 +160,15 @@ tr:nth-child(even) {
     cursor: pointer;
 }
 
-/* ADDED 11/27 */
 .auth-button:hover {
     background-color: #365b4b;
 }
 
-/* ADDED 11/27 */
 .auth-footer {
     margin-top: 25px;
     text-align: center;
 }
 
-/* ADDED 11/27 */
 .auth-footer a,
 .back-link {
     color: #0066cc;
@@ -187,43 +176,18 @@ tr:nth-child(even) {
     text-decoration: none;
 }
 
-/* ADDED 11/27 */
 .back-link {
     display: block;
     margin-top: 20px;
     text-align: center;
 }
 
-/* ADDED 11/27:
-   Flash messages for login and registration feedback.
-*/
-.flash-message {
-    margin: 15px 0;
-    padding: 12px;
-    border-radius: 5px;
-    font-size: 14px;
-}
-
-/* ADDED 11/27 */
-.flash-message.error {
-    color: #842029;
-    background-color: #f8d7da;
-}
-
-/* ADDED 11/27 */
-.flash-message.success {
-    color: #0f5132;
-    background-color: #d1e7dd;
-}
-
-/* ADDED 11/27 */
 .account-actions {
     display: flex;
     gap: 12px;
     margin-top: 25px;
 }
 
-/* ADDED 11/27 */
 .logout-button {
     display: inline-block;
     margin-top: 25px;
@@ -235,12 +199,11 @@ tr:nth-child(even) {
     text-decoration: none;
 }
 
-/* ADDED 11/27 */
 .logout-button:hover {
     background-color: #8f3832;
 }
 
-/* ADDED 11/28 */
+/* styling for best-selling books section */
 .best-selling-grid {
     list-style: none;
     padding: 0;
@@ -276,4 +239,19 @@ tr:nth-child(even) {
     aspect-ratio: 2 / 3;
     object-fit: cover;
     display: block;
+}
+
+
+/* styling for the admin dashboard */
+.admin-container {
+    width: 86%;
+    margin: 50px auto;
+    padding: 30px;
+    background-color: #ffffff;
+    border-radius: 10px;
+}
+
+.admin-container h3 {
+    margin-top: 35px;
+    color: #243b32;
 }

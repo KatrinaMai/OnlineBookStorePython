@@ -12,6 +12,8 @@ def inject_global():
     return {
         "logged_in": "customer_id" in session,
         "current_username": session.get("username"),
+        # For the HTML file, distinguish between user and admin.
+        "current_user_type": session.get("user_type"),
         "cart_count": len(session.get("cart", []))
     }
 
@@ -31,7 +33,6 @@ def cart():
 @app.route("/logout")
 def logout():
     session.clear()
-    flash("You're signed out. See you next time!", "error")
     return redirect(url_for("index"))
 
 
@@ -43,13 +44,23 @@ def login():
         password = request.form["password"]
 
         customer = query_db(
-            "SELECT * FROM Customer WHERE username = ?",
+            """
+            SELECT * 
+            FROM Customer 
+            WHERE username = ?
+            """,
             (username,), one=True
         )
 
         if customer and customer["password"] == password:
+            # store the user's information in the session
             session["customer_id"] = customer["customerID"]
             session["username"] = customer["username"]
+            session["user_type"] = customer["type"]
+
+            if customer["type"] == "admin":
+                return redirect(url_for("admin_dashboard"))
+
             return redirect(url_for("account"))
         
     return render_template("login.html")
@@ -65,20 +76,21 @@ def create_account():
         last_name = request.form["lastName"].strip()
 
         if not username or not password or not first_name or not last_name:
-            flash("All fields are required.", "error")
             return render_template("create_account.html")
 
         if password != confirm_password:
-            flash("Passwords do not match.", "error")
             return render_template("create_account.html")
 
         existing_customer = query_db(
-            "SELECT customerID FROM Customer WHERE username = ?",
+            """
+            SELECT customerID 
+            FROM Customer 
+            WHERE username = ?
+            """,
             (username,), one=True
         )
 
         if existing_customer:
-            flash("That username is already in use.", "error")
             return render_template("create_account.html")
 
         # Insert a new customer into the database
@@ -91,7 +103,6 @@ def create_account():
             (username, password, first_name, last_name, "customer")
         )
 
-        flash("Account created successfully. You can now log in.", "success")
         return redirect(url_for("login"))
 
     return render_template("create_account.html")
@@ -102,8 +113,10 @@ def account():
 
     # If the user is not logged in, ask them to login
     if "customer_id" not in session:
-        flash("Please log in to view your account.", "error")
         return redirect(url_for("login"))
+
+    if session.get("user_type") != "customer":
+        return redirect(url_for("admin_dashboard"))
 
     # Retrieve the current user's information.
     customer = query_db(
@@ -124,6 +137,25 @@ def account():
         customer=customer
     )
 
+# Displays the admin page.
+@app.route("/admin")
+def admin_dashboard():
+    if "customer_id" not in session:
+        return redirect(url_for("login"))
+
+    # Prevent normal customers from accessing the admin page.
+    if session.get("user_type") != "admin":
+        return redirect(url_for("account"))
+
+    # Load information that the administrator can view.
+    all_books = query_db("SELECT * FROM Book")
+    all_customers = query_db("SELECT * FROM Customer")
+
+    return render_template(
+        "admin.html",
+        books=all_books,
+        customers=all_customers
+    )
 
 
 
