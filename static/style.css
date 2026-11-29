@@ -239,3 +239,41 @@ tr:nth-child(even) {
 .logout-button:hover {
     background-color: #8f3832;
 }
+
+/* ADDED 11/28 */
+.best-selling-grid {
+    list-style: none;
+    padding: 0;
+    margin: 0 auto;
+    max-width: 780px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.best-selling-grid li {
+    background: #ffffff;
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(24, 24, 27, 0.08);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.best-selling-grid li:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 22px rgba(24, 24, 27, 0.14);
+}
+
+.best-selling-grid a {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.best-selling-grid img {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    display: block;
+}
