@@ -12,6 +12,7 @@ def inject_global():
     return {
         "logged_in": "customer_id" in session,
         "current_username": session.get("username"),
+        "current_name": session.get("name"),
         # For the HTML file, distinguish between user and admin.
         "current_user_type": session.get("user_type"),
         "cart_count": len(session.get("cart", []))
@@ -56,6 +57,7 @@ def login():
             # store the user's information in the session
             session["customer_id"] = customer["customerID"]
             session["username"] = customer["username"]
+            session["name"] = customer["firstName"]
             session["user_type"] = customer["type"]
 
             if customer["type"] == "admin":
@@ -128,13 +130,42 @@ def account():
         (session["customer_id"],), one=True
     )
 
+    # Retrieve the current user's rental record
+    rentals = query_db(
+        """
+        SELECT
+            Rental.*,
+            Book.*
+        FROM Rental
+        JOIN Book ON Rental.bookID = Book.bookID
+        WHERE Rental.customerID = ?
+        ORDER BY Rental.rentDate DESC
+        """,
+        (session["customer_id"],)
+    )
+
+    books = query_db(
+        """
+        SELECT
+            Sale.*,
+            Book.*
+        FROM Sale
+        JOIN Book ON Sale.bookID = Book.bookID
+        WHERE Sale.customerID = ?
+        ORDER BY Sale.saleDate DESC
+        """,
+        (session["customer_id"],)
+    )
+
     if customer is None:
         session.clear()
         return redirect(url_for("login"))
 
     return render_template(
         "account.html",
-        customer=customer
+        customer=customer,
+        books=books,
+        rentals=rentals
     )
 
 # Displays the admin page.
@@ -150,11 +181,62 @@ def admin_dashboard():
     # Load information that the administrator can view.
     all_books = query_db("SELECT * FROM Book")
     all_customers = query_db("SELECT * FROM Customer")
+    all_sales = query_db(
+        """
+        SELECT
+            Sale.bookID,
+            Book.title,
+            Sale.customerID,
+            Customer.username,
+            Sale.saleDate,
+            Sale.quantity,
+            Sale.totalPrice
+        FROM Sale
+        JOIN Book
+            ON Sale.bookID = Book.bookID
+        JOIN Customer
+            ON Sale.customerID = Customer.customerID
+        ORDER BY Sale.saleDate DESC
+        """
+        )
+    all_rentals = query_db(
+
+        # <th>Status</th>
+        #         <th>Book ID</th>
+        #         <th>Title</th>
+        #         <th>Customer ID</th>
+        #         <th>Username</th>
+        #         <th>Rent Date</th>
+        #         <th>Due Date</th>
+        #         <th>Quantity</th>
+        #         <th>Total Price</th>
+
+        """
+        SELECT
+            Rental.status,
+            Rental.bookID,
+            Book.title,
+            Rental.customerID,
+            Customer.username,
+            Rental.rentDate,
+            Rental.dueDate,
+            Rental.quantity,
+            Rental.totalPrice
+        FROM Rental
+        JOIN Book
+            ON Rental.bookID = Book.bookID
+        JOIN Customer
+            ON Rental.customerID = Customer.customerID
+        ORDER BY Rental.dueDate
+        """
+    )
 
     return render_template(
         "admin.html",
         books=all_books,
-        customers=all_customers
+        customers=all_customers,
+        sales=all_sales,
+        rentals=all_rentals
     )
 
 

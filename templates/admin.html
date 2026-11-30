@@ -15,7 +15,7 @@
     <header class="top-header">
         <div class="brand">
             <h1>Admin Dashboard</h1>
-            <span>Welcome, {{ current_username }}</span>
+            <span>Welcome, {{ current_name }}</span>
         </div>
 
         <div class="header-actions">
@@ -63,7 +63,7 @@
             {% endfor %}
         </table>
 
-        <h3>Customers</h3>
+        <h3>Accounts</h3>
 
         <table>
             <tr>
@@ -81,6 +81,61 @@
                 <td>{{ customer.firstName }}</td>
                 <td>{{ customer.lastName }}</td>
                 <td>{{ customer.type }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        <h3>Sales</h3>
+
+        <table>
+            <tr>
+                <th>Book ID</th>
+                <th>Title</th>
+                <th>Customer ID</th>
+                <th>Username</th>
+                <th>Sale Date</th>
+                <th>Quantity</th>
+                <th>Total Price</th>
+            </tr>
+
+            {% for sale in sales %}
+            <tr>
+                <td>{{ sale.bookID }}</td>
+                <td>{{ sale.title }}</td>
+                <td>{{ sale.customerID }}</td>
+                <td>{{ sale.username }}</td>
+                <td>{{ sale.saleDate }}</td>
+                <td>{{ sale.quantity }}</td>
+                <td>{{ sale.totalPrice }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        <h3>Rentals</h3>
+        <table>
+            <tr>
+                <th>Status</th>
+                <th>Book ID</th>
+                <th>Title</th>
+                <th>Customer ID</th>
+                <th>Username</th>
+                <th>Rent Date</th>
+                <th>Due Date</th>
+                <th>Quantity</th>
+                <th>Total Price</th>
+            </tr>
+
+            {% for rental in rentals %}
+            <tr>
+                <td>{{ rental.status }}</td>
+                <td>{{ rental.bookID }}</td>
+                <td>{{ rental.title }}</td>
+                <td>{{ rental.customerID }}</td>
+                <td>{{ rental.username }}</td>
+                <td>{{ rental.rentDate }}</td>
+                <td>{{ rental.dueDate }}</td>
+                <td>{{ rental.quantity }}</td>
+                <td>{{ rental.totalPrice }}</td>
             </tr>
             {% endfor %}
         </table>

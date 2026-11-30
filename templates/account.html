@@ -13,17 +13,67 @@
 <body>
 
     <header class="top-header">
-        <div class="header-brand">
-            <img src="{{ url_for('static', filename='images/book_icon.jpeg') }}" alt="Book icon" class="book-icon">
+        <div class="brand">
+            <h1>{{ current_name }}'s Dashboard</h1>
+            <span>Welcome, {{ current_name }}!</span>
+        </div>
 
-            <div class="brand">
-                <h1>Online Bookstore</h1>
-                <span>Read everywhere, escape anywhere</span>
-            </div>
+         <div class="header-actions">
+            <a href="{{ url_for('logout') }}" class="user-link">
+                Logout
+            </a>
+
+            <a href="{{ url_for('cart') }}" class="cart-link">
+                Cart
+                <span class="cart-count">({{ cart_count }})</span>
+            </a>
         </div>
     </header>
 
-    <main class="auth-container">
+    <main class="admin-container">
+        <h3>Rentals</h3>
+        
+        <table>
+            <tr>
+                <th>Book</th>
+                <th>Rent Date</th>
+                <th>Due Date</th>
+                <th>Status</th>
+                <th>Price</th>
+                <th>Quantity</th>
+            </tr>
+
+            {% for rental in rentals %}
+            <tr>
+                <td>{{ rental.title }}</td>
+                <td>{{ rental.rentDate }}</td>
+                <td>{{ rental.dueDate }}</td>
+                <td>{{ rental.status }}</td>
+                <td>{{ rental.totalPrice }}</td>
+                <td>{{ rental.quantity }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        <h3>Shop History</h3>
+        <!-- Sale (customerID, bookID, saleDate, totalPrice, quantity) VALUES -->
+        <table>
+            <tr>
+                <th>Book</th>
+                <th>Sale Date</th>
+                <th>Total Price</th>
+                <th>Quantity</th>
+            </tr>
+
+            {% for book in books %}
+            <tr>
+                <td>{{ book.title }}</td>
+                <td>{{ book.saleDate }}</td>
+                <td>{{ book.totalPrice }}</td>
+                <td>{{ book.quantity }}</td>
+            </tr>
+            {% endfor %}
+        </table>
 
         <section class="account-card">
 
