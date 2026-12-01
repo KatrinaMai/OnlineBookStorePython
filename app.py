@@ -1,5 +1,6 @@
 from flask import Flask, render_template, request, redirect, url_for, session, flash
 from database import query_db, execute_db, init_db
+import sqlite3
 
 app = Flask(__name__)
 
@@ -184,6 +185,7 @@ def admin_dashboard():
     all_sales = query_db(
         """
         SELECT
+            Sale.saleID,
             Sale.bookID,
             Book.title,
             Sale.customerID,
@@ -192,10 +194,8 @@ def admin_dashboard():
             Sale.quantity,
             Sale.totalPrice
         FROM Sale
-        JOIN Book
-            ON Sale.bookID = Book.bookID
-        JOIN Customer
-            ON Sale.customerID = Customer.customerID
+        JOIN Book ON Sale.bookID = Book.bookID
+        JOIN Customer ON Sale.customerID = Customer.customerID
         ORDER BY Sale.saleDate DESC
         """
         )
@@ -213,6 +213,7 @@ def admin_dashboard():
 
         """
         SELECT
+            Rental.rentalID,
             Rental.status,
             Rental.bookID,
             Book.title,
@@ -287,6 +288,211 @@ def book_info(book_id):
         'book.html', 
         book=book
     )
+
+
+ADMIN_EDIT_FIELDS = {
+    "book": (
+        "Book",
+        "bookID",
+        ["title", "author", "publisher", "year",
+         "quantity", "sale_price", "rent_price"]
+    ),
+
+    "customer": (
+        "Customer",
+        "customerID",
+        ["username", "password", "firstName",
+         "lastName", "type"]
+    ),
+
+    "sale": (
+        "Sale",
+        "saleID",
+        ["customerID", "bookID", "saleDate",
+         "quantity", "totalPrice"]
+    ),
+
+    "rental": (
+        "Rental",
+        "rentalID",
+        ["customerID", "bookID", "rentDate",
+         "dueDate", "status", "quantity",
+         "totalPrice"]
+    )
+}
+
+
+def admin_only():
+    if "customer_id" not in session:
+        return redirect(url_for("login"))
+
+    if session.get("user_type") != "admin":
+        return redirect(url_for("account"))
+
+    return None
+
+
+@app.route(
+    "/admin/<record_type>/<int:record_id>/edit",
+    methods=["GET", "POST"]
+)
+def admin_edit(record_type, record_id):
+
+    denied = admin_only()
+    if denied:
+        return denied
+
+    if record_type not in ADMIN_EDIT_FIELDS:
+        return redirect(url_for("admin_dashboard"))
+
+    table, id_column, fields = ADMIN_EDIT_FIELDS[record_type]
+
+    if request.method == "POST":
+
+        values = [
+            request.form.get(field, "").strip()
+            for field in fields
+        ]
+
+        if any(value == "" for value in values):
+            flash("Every field is required.")
+        else:
+            assignments = ", ".join(
+                f"{field} = ?" for field in fields
+            )
+
+            try:
+                execute_db(
+                    f"""
+                    UPDATE {table}
+                    SET {assignments}
+                    WHERE {id_column} = ?
+                    """,
+                    (*values, record_id)
+                )
+                return redirect(url_for("admin_dashboard"))
+
+            except sqlite3.IntegrityError:
+                flash("Invalid related ID or database update.")
+
+
+    record = query_db(
+        f"""
+        SELECT *
+        FROM {table}
+        WHERE {id_column} = ?
+        """,
+        (record_id,),
+        one=True
+    )
+
+    if record is None:
+        return redirect(url_for("admin_dashboard"))
+
+    return render_template(
+        "admin.html",
+        books=query_db("SELECT * FROM Book"),
+        customers=query_db("SELECT * FROM Customer"),
+        sales=query_db("""
+            SELECT Sale.saleID, Sale.bookID, Book.title,
+                   Sale.customerID, Customer.username,
+                   Sale.saleDate, Sale.quantity,
+                   Sale.totalPrice
+            FROM Sale
+            JOIN Book ON Sale.bookID = Book.bookID
+            JOIN Customer ON Sale.customerID = Customer.customerID
+        """),
+        rentals=query_db("""
+            SELECT Rental.rentalID, Rental.status,
+                   Rental.bookID, Book.title,
+                   Rental.customerID, Customer.username,
+                   Rental.rentDate, Rental.dueDate,
+                   Rental.quantity, Rental.totalPrice
+            FROM Rental
+            JOIN Book ON Rental.bookID = Book.bookID
+            JOIN Customer ON Rental.customerID = Customer.customerID
+        """),
+        edit_record=record,
+        edit_type=record_type,
+        edit_id=record_id
+    )
+
+
+@app.post("/admin/<record_type>/<int:record_id>/delete")
+def admin_delete(record_type, record_id):
+
+    denied = admin_only()
+    if denied:
+        return denied
+
+    if record_type not in ADMIN_EDIT_FIELDS:
+        return redirect(url_for("admin_dashboard"))
+
+    table, id_column, fields = ADMIN_EDIT_FIELDS[record_type]
+
+    try:
+        execute_db(
+            f"""
+            DELETE FROM {table}
+            WHERE {id_column} = ?
+            """,
+            (record_id,)
+        )
+
+    except sqlite3.IntegrityError:
+        flash(
+            "Cannot deleted."
+        )
+
+    return redirect(url_for("admin_dashboard"))
+
+@app.route("/admin/books/add", methods=["POST"])
+def admin_add_book():
+
+    # Make sure only administrators can add books
+    denied = admin_only()
+    if denied:
+        return denied
+
+    try:
+        title = request.form.get("title", "").strip()
+        author = request.form.get("author", "").strip()
+        publisher = request.form.get("publisher", "").strip()
+
+        year = int(request.form.get("year"))
+        quantity = int(request.form.get("quantity"))
+
+        sale_price = float(request.form.get("sale_price"))
+        rent_price = float(request.form.get("rent_price"))
+
+        if not title or not author or not publisher:
+            flash("Title, author, and publisher are required.")
+            return redirect(url_for("admin_dashboard"))
+
+        if year < 0 or quantity < 0:
+            flash("Year and quantity cannot be negative.")
+            return redirect(url_for("admin_dashboard"))
+
+        if sale_price < 0 or rent_price < 0:
+            flash("Prices cannot be negative.")
+            return redirect(url_for("admin_dashboard"))
+
+        # bookID is excluded because SQLite generates it automatically
+        execute_db(
+            """
+            INSERT INTO Book (title, author, publisher, year, quantity, sale_price, rent_price)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            """,
+            (title, author, publisher, year, quantity, sale_price, rent_price )
+        )
+
+    except (TypeError, ValueError):
+        flash("Please enter valid numbers for year, quantity, and prices.")
+
+    except sqlite3.IntegrityError as error:
+        flash(f"Could not add book: {error}")
+
+    return redirect(url_for("admin_dashboard"))
 
 if __name__ == "__main__":
     app.run(debug=True, port=5000)

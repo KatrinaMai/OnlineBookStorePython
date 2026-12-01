@@ -255,3 +255,26 @@ tr:nth-child(even) {
     margin-top: 35px;
     color: #243b32;
 }
+
+.admin-actions {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.admin-actions form {
+    margin: 0;
+}
+
+.delete-btn {
+    color: #dc3545;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.delete-btn:hover {
+    color: #a71d2a;
+    text-decoration: underline;
+}
