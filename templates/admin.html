@@ -19,11 +19,7 @@
         </div>
 
         <div class="header-actions">
-            <a href="{{ url_for('index') }}" class="user-link">
-                Bookstore
-            </a>
-
-            <a href="{{ url_for('logout') }}" class="user-link">
+            <a href="{{ url_for('logout') }}" class="logout-button">
                 Logout
             </a>
         </div>
@@ -34,6 +30,10 @@
         <p style="color: red; font-family: Arial, sans-serif; font-size: 24px;">
             Only administrators can view this page.
         </p>
+
+        <a href="{{ url_for('admin_catalog') }}" class="auth-button">
+            View Catalog
+        </a>
 
         <h3>Books</h3>
 

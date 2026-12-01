@@ -11,70 +11,30 @@
 </head>
 
 <body>
+    
 
     <header class="top-header">
         <div class="brand">
             <h1>{{ current_name }}'s Dashboard</h1>
-            <span>Welcome, {{ current_name }}!</span>
+            <!-- <span>Welcome, {{ current_name }}!</span> -->
         </div>
 
          <div class="header-actions">
-            <a href="{{ url_for('logout') }}" class="user-link">
+            <a href="{{ url_for('logout') }}" class="logout-button">
                 Logout
             </a>
 
-            <a href="{{ url_for('cart') }}" class="cart-link">
+            <!-- <a href="{{ url_for('cart') }}" class="cart-link">
                 Cart
                 <span class="cart-count">({{ cart_count }})</span>
-            </a>
+            </a> -->
         </div>
     </header>
 
     <main class="admin-container">
-        <h3>Rentals</h3>
-        
-        <table>
-            <tr>
-                <th>Book</th>
-                <th>Rent Date</th>
-                <th>Due Date</th>
-                <th>Status</th>
-                <th>Price</th>
-                <th>Quantity</th>
-            </tr>
-
-            {% for rental in rentals %}
-            <tr>
-                <td>{{ rental.title }}</td>
-                <td>{{ rental.rentDate }}</td>
-                <td>{{ rental.dueDate }}</td>
-                <td>{{ rental.status }}</td>
-                <td>{{ rental.totalPrice }}</td>
-                <td>{{ rental.quantity }}</td>
-            </tr>
-            {% endfor %}
-        </table>
-
-        <h3>Shop History</h3>
-        <!-- Sale (customerID, bookID, saleDate, totalPrice, quantity) VALUES -->
-        <table>
-            <tr>
-                <th>Book</th>
-                <th>Sale Date</th>
-                <th>Total Price</th>
-                <th>Quantity</th>
-            </tr>
-
-            {% for book in books %}
-            <tr>
-                <td>{{ book.title }}</td>
-                <td>{{ book.saleDate }}</td>
-                <td>{{ book.totalPrice }}</td>
-                <td>{{ book.quantity }}</td>
-            </tr>
-            {% endfor %}
-        </table>
-
+        <!-- <a href="{{ url_for('account_catalog') }}" class="user-link">
+            View Catalog
+        </a> -->
         <section class="account-card">
 
             <h2>Welcome, {{ customer.firstName }}!</h2>
@@ -94,13 +54,56 @@
                     Browse Books
                 </a>
 
-                <a href="{{ url_for('logout') }}" class="logout-button">
-                    Logout
+                <a href="{{ url_for('cart') }}" class="auth-button">
+                    View Cart
                 </a>
             </div>
 
         </section>
 
+        <h3>Rentals</h3>
+        
+        <table>
+            <tr>
+                <th>Status</th>
+                <th>Book</th>
+                <th>Rent Date</th>
+                <th>Due Date</th>
+                <th>Price</th>
+                <th>Quantity</th>
+            </tr>
+
+            {% for rental in rentals %}
+            <tr>
+                <td>{{ rental.status }}</td>
+                <td>{{ rental.title }}</td>
+                <td>{{ rental.rentDate }}</td>
+                <td>{{ rental.dueDate }}</td>
+                <td>{{ rental.totalPrice }}</td>
+                <td>{{ rental.quantity }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        <h3>Purchases</h3>
+        <!-- Sale (customerID, bookID, saleDate, totalPrice, quantity) VALUES -->
+        <table>
+            <tr>
+                <th>Book</th>
+                <th>Sale Date</th>
+                <th>Total Price</th>
+                <th>Quantity</th>
+            </tr>
+
+            {% for book in books %}
+            <tr>
+                <td>{{ book.title }}</td>
+                <td>{{ book.saleDate }}</td>
+                <td>{{ book.totalPrice }}</td>
+                <td>{{ book.quantity }}</td>
+            </tr>
+            {% endfor %}
+        </table>
     </main>
 
 </body>

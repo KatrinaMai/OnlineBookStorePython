@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Online Bookstore</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="script.js" defer></script>
+</head>
+
+<body>
+    <header class="top-header">
+        <div class="header-brand">
+            <img src="{{ url_for('static', filename='images/book_icon.jpeg') }}" alt="Book-icon" class="book-icon">
+
+            <div class="brand">
+                <h1>Online Bookstore</h1>
+                <span>Read everywhere, escape anywhere</span>
+            </div>
+        </div>
+
+        <div class="header-actions">
+            {% if current_user_type == "admin" %}
+            <a href="{{ url_for('admin_catalog') }}" class="user-link">
+                Catalog
+            </a>
+            <a href="{{ url_for('admin_dashboard') }}" class="user-link">
+                Dashboard
+            </a>
+            {% else %}
+            <a href="{{ url_for('index') }}" class="user-link">
+                Bookstore
+            </a>
+            <a href="{{ url_for('account') }}" class="user-link">
+                My Account
+            </a>
+            <a href="{{ url_for('cart') }}" class="cart-link">
+                Cart
+                <span class="cart-count">({{ cart_count }})</span>
+            </a>
+            {% endif %}
+        </div>
+
+    </header>
+
+    <!-- TODO: make look nicer -->
+    <h1>{{ book.title }}</h1>
+
+    <p>Author: {{ book.author }}</p>
+    <p>Publisher: {{ book.publisher }}</p>
+    <p>Year: {{ book.year }}</p>
+    <p>Available: {{ book.quantity }}</p>
+    <p>Sale Price: ${{ book.sale_price }}</p>
+    <p>Rental Price: ${{ book.rent_price }}</p>
+
+    {% if logged_in %}
+
+        {% if current_user_type == "customer" %}
+
+        <label>Quantity:</label>
+        <input
+            type="number"
+            name="quantity"
+            min="1"
+            max="{{ book.quantity }}"
+            value="1"
+        >
+
+        <!-- TODO: add ability for user to add to cart -->
+        <button type="button">Rent</button>
+        <button type="button">Buy</button>
+        
+        {% else %} 
+        <!-- TODO: add ability for admin to change book info -->
+
+        <h2>Edit</h2>
+
+        <p>Rental Price: ${{ book.rent_price }}</p>
+        <input
+            type="number"
+            name="rent"
+            min="1"
+            max="{{ book.rent_price }}"
+            value="1"
+        >
+        <button type="button">Enter</button>
+
+        <p>Sale Price: ${{ book.sale_price }}</p>
+        <input
+            type="number"
+            name="sale"
+            min="1"
+            max="{{ book.sale_price }}"
+            value="1"
+        >
+        <button type="button">Enter</button>
+
+        <p></p>
+
+        <p>Available: {{ book.quantity }}</p>
+        <input
+            type="number"
+            name="quantity"
+            min="1"
+            max="{{ book.quantity }}"
+            value="1"
+        >
+        <button type="button">Enter</button>
+        {% endif %}
+    {% endif %}
+
+</body>
+</html>

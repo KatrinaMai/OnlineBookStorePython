@@ -239,7 +239,54 @@ def admin_dashboard():
         rentals=all_rentals
     )
 
+# displays an editable catalogue for admin
+@app.route('/admin/catalog')
+def admin_catalog():
+    if "customer_id" not in session:
+            return redirect(url_for("login"))
+    
+    # Prevent normal customers from accessing the admin page.
+    if session.get("user_type") != "admin":
+        return redirect(url_for("account"))
 
+    all_books = query_db("SELECT * FROM Book")
+    
+    return render_template(
+        'catalog.html',
+        books=all_books
+    )
+
+@app.route('/account/catalog')
+def account_catalog():
+    if "customer_id" not in session:
+            return redirect(url_for("login"))
+    
+    if session.get("user_type") != "customer":
+        return redirect(url_for("admin_catalog"))
+
+    all_books = query_db("SELECT * FROM Book")
+    
+    return render_template(
+        'catalog.html',
+        books=all_books
+    )
+
+# display book details
+@app.route('/book/<int:book_id>')
+def book_info(book_id):
+    book = query_db(
+        """
+        SELECT *
+        FROM Book
+        WHERE bookID = ?
+        """,
+        (book_id,), one=True
+    )
+
+    return render_template(
+        'book.html', 
+        book=book
+    )
 
 if __name__ == "__main__":
     app.run(debug=True, port=5000)
