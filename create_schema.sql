@@ -38,3 +38,12 @@ CREATE TABLE IF NOT EXISTS Rental (
     FOREIGN KEY (customerID) REFERENCES Customer(customerID),
     FOREIGN KEY (bookID) REFERENCES Book(bookID)
 );
+CREATE TABLE IF NOT EXISTS Cart (
+    cartID INTEGER PRIMARY KEY AUTOINCREMENT,
+    customerID INTEGER NOT NULL,
+    bookID INTEGER NOT NULL,
+    quantity INTEGER NOT NULL,
+    transactionType TEXT NOT NULL,
+    FOREIGN KEY (customerID) REFERENCES Customer(customerID),
+    FOREIGN KEY (bookID) REFERENCES Book(bookID)
+);

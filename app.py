@@ -375,7 +375,7 @@ def admin_edit(record_type, record_id):
             except sqlite3.IntegrityError:
                 flash("Invalid related ID or database update.")
 
-
+    
     record = query_db(
         f"""
         SELECT *
