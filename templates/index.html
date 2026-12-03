@@ -34,11 +34,11 @@
                 My Account
             </a>
 
-            <!--
+            
             <a href="{{ url_for('cart') }}" class="cart-link">
                 Cart
                 <span class="cart-count">({{ cart_count }})</span>
-            </a> -->
+            </a>
 
             {% endif %}
 
@@ -64,7 +64,7 @@
     </header>
 
     <!--Display the 3 best-selling books-->
-    <div class="best-selling">
+    <!-- <div class="best-selling">
         <h2>Used Bestsellers</h2>
         <ul class="best-selling-grid" aria-label="Best 3 books">
             <li>
@@ -77,7 +77,7 @@
                 <img src="{{ url_for('static', filename='images/the-odyssey.jpg') }}" alt="Book 3 cover" />
             </li>
         </ul>
-    </div>
+    </div> -->
 
 
     <!--Display a list of book -->
@@ -108,8 +108,8 @@
                 <td>{{ book.author }}</td>
                 <td>{{ book.publisher }}</td>
                 <td>{{ book.year }}</td>
-                <td>${{ book.sale_price }}</td>
-                <td>${{ book.rent_price }}</td>
+                <td>${{ "%.2f"|format(book.sale_price) }}</td>
+                <td>${{ "%.2f"|format(book.rent_price) }}</td>
             </tr>
             {% endfor %}
         </table>

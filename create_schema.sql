@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS Book (
 );
 CREATE TABLE IF NOT EXISTS Customer (
     customerID INTEGER PRIMARY KEY AUTOINCREMENT,
-    username TEXT NOT NULL,
+    username TEXT NOT NULL UNIQUE,
     password TEXT NOT NULL,
     firstName TEXT NOT NULL,
     lastName TEXT NOT NULL,
@@ -39,11 +39,14 @@ CREATE TABLE IF NOT EXISTS Rental (
     FOREIGN KEY (bookID) REFERENCES Book(bookID)
 );
 CREATE TABLE IF NOT EXISTS Cart (
-    cartID INTEGER PRIMARY KEY AUTOINCREMENT,
+    itemID INTEGER PRIMARY KEY AUTOINCREMENT,
     customerID INTEGER NOT NULL,
     bookID INTEGER NOT NULL,
     quantity INTEGER NOT NULL,
     transactionType TEXT NOT NULL,
+
+    UNIQUE (customerID, bookID, transactionType),
+
     FOREIGN KEY (customerID) REFERENCES Customer(customerID),
     FOREIGN KEY (bookID) REFERENCES Book(bookID)
 );

@@ -10,13 +10,29 @@ app.config["SECRET_KEY"] = "online-bookstore"
 # Makes login status and cart count available to every HTML page
 @app.context_processor
 def inject_global():
+    cart_count = 0
+
+    if "customer_id" in session:
+        result = query_db(
+            """
+            SELECT COUNT(*) AS count
+            FROM Cart
+            WHERE customerID = ?
+            """,
+            (session["customer_id"],),
+            one=True
+        )
+
+        if result["count"]:
+            cart_count = result["count"]
+
     return {
         "logged_in": "customer_id" in session,
         "current_username": session.get("username"),
         "current_name": session.get("name"),
         # For the HTML file, distinguish between user and admin.
         "current_user_type": session.get("user_type"),
-        "cart_count": len(session.get("cart", []))
+        "cart_count": cart_count
     }
 
 
@@ -26,10 +42,10 @@ def index():
     return render_template("index.html", books=allBooks)
 
 
-@app.route("/cart")
-def cart():
-    cart_item = session.get("cart", [])
-    return render_template("cart.html", cart=cart_item)
+# @app.route("/cart")
+# def cart():
+#     cart_item = session.get("cart", [])
+#     return render_template("cart.html", cart=cart_item)
 
 
 @app.route("/logout")
@@ -53,6 +69,10 @@ def login():
             """,
             (username,), one=True
         )
+
+        print("CUSTOMER:", customer)
+        if customer:
+            print("TYPE:", repr(customer["type"]))
 
         if customer and customer["password"] == password:
             # store the user's information in the session
@@ -200,17 +220,6 @@ def admin_dashboard():
         """
         )
     all_rentals = query_db(
-
-        # <th>Status</th>
-        #         <th>Book ID</th>
-        #         <th>Title</th>
-        #         <th>Customer ID</th>
-        #         <th>Username</th>
-        #         <th>Rent Date</th>
-        #         <th>Due Date</th>
-        #         <th>Quantity</th>
-        #         <th>Total Price</th>
-
         """
         SELECT
             Rental.rentalID,
@@ -260,7 +269,7 @@ def admin_catalog():
 @app.route('/account/catalog')
 def account_catalog():
     if "customer_id" not in session:
-            return redirect(url_for("login"))
+        return redirect(url_for("login"))
     
     if session.get("user_type") != "customer":
         return redirect(url_for("admin_catalog"))
@@ -493,6 +502,226 @@ def admin_add_book():
         flash(f"Could not add book: {error}")
 
     return redirect(url_for("admin_dashboard"))
+
+# Displays the logged-in user's cart.
+@app.route("/cart")
+def cart():
+    # cart_item = session.get("cart", [])
+
+    # If the user is not logged in, ask them to login
+    if "customer_id" not in session:
+        return redirect(url_for("login"))
+
+    # Retrieve the current user's information.
+    customer = query_db(
+        """
+        SELECT *
+        FROM Customer
+        WHERE customerID = ?
+        """,
+        (session["customer_id"],), one=True
+    )
+
+    if customer is None:
+            session.clear()
+            return redirect(url_for("login"))
+
+    # Retrieve the current user's cart items
+    cart_items = query_db(
+        """
+        SELECT 
+            Cart.*, 
+            Book.title,
+            Book.sale_price,
+            Book.rent_price
+        FROM Cart
+        JOIN Book ON Cart.bookID = Book.bookID
+        WHERE Cart.customerID = ?
+        """,
+        (session["customer_id"],)
+    )
+
+    cart_price = 0
+
+    for item in cart_items:
+        if item["transactionType"] == "buy":
+            cart_price += item["sale_price"] * item["quantity"]
+        elif item["transactionType"] == "rent":
+            cart_price += item["rent_price"] * item["quantity"]
+
+    return render_template(
+        "cart.html",
+        customer=customer,
+        cart_items=cart_items,
+        cart_price=cart_price
+    )
+
+@app.route("/book/<int:book_id>/cart", methods=["POST"])
+def cart_add(book_id):
+    if "customer_id" not in session:
+        return redirect(url_for("login"))
+
+    quantity = request.form.get("quantity", "").strip()
+    transaction_type = request.form.get("transactionType", "").strip()
+
+    if (
+        not quantity
+        or not quantity.isdigit()
+        or int(quantity) == 0
+    ):
+        return redirect(url_for("book_info", book_id=book_id))
+    
+    quantity = int(quantity)
+
+    available = query_db(
+        """
+        SELECT quantity
+        FROM Book
+        WHERE bookID = ?
+        """,
+        (book_id,),
+        one=True
+    )
+
+    cart_item = query_db(
+        """
+        SELECT *
+        FROM Cart
+        WHERE customerID = ?
+        AND bookID = ?
+        AND transactionType = ?
+        """,
+        (
+            session["customer_id"],
+            book_id,
+            transaction_type
+        ), one=True
+    )
+
+    if cart_item:
+        new_quantity = cart_item["quantity"] + quantity
+
+        if new_quantity > available["quantity"]:
+            return redirect(url_for("book_info", book_id=book_id))
+
+        execute_db(
+            """
+            UPDATE Cart
+            SET quantity = ?
+            WHERE itemID = ?
+            """,
+            (new_quantity, cart_item["itemID"])
+        )
+    else:
+        if quantity > available["quantity"]:
+            return redirect(url_for("book_info", book_id=book_id))
+
+        execute_db(
+            """
+            INSERT INTO Cart
+                (customerID, bookID, quantity, transactionType)
+            VALUES (?, ?, ?, ?)
+            """,
+            (
+                session["customer_id"],
+                book_id,
+                quantity,
+                transaction_type
+            )
+        )
+
+    return redirect(url_for("cart"))
+
+@app.route("/cart/<int:cart_id>/remove", methods=["POST"])
+def cart_remove(cart_id):
+    if "customer_id" not in session:
+        return redirect(url_for("login"))
+
+    execute_db(
+        """
+        DELETE FROM Cart
+        WHERE itemID = ?
+        AND customerID = ?
+        """,
+        (cart_id, session["customer_id"])
+    )
+
+    return redirect(url_for("cart"))
+
+@app.route("/checkout", methods=["POST"])
+def checkout():
+    if "customer_id" not in session:
+        return redirect(url_for("login"))
+
+    cart_items = query_db(
+        """
+        SELECT
+            Cart.*,
+            Book.sale_price,
+            Book.rent_price
+        FROM Cart
+        JOIN Book ON Cart.bookID = Book.bookID
+        WHERE Cart.customerID = ?
+        """,
+        (session["customer_id"],)
+    )
+
+    for item in cart_items:
+        if item["transactionType"] == "buy":
+            total_price = item["sale_price"] * item["quantity"]
+
+            execute_db(
+                """
+                INSERT INTO Sale
+                    (customerID, bookID, saleDate, quantity, totalPrice)
+                VALUES (?, ?, DATE('now'), ?, ?)
+                """,
+                (
+                    session["customer_id"],
+                    item["bookID"],
+                    item["quantity"],
+                    total_price
+                )
+            )
+
+        elif item["transactionType"] == "rent":
+            total_price = item["rent_price"] * item["quantity"]
+
+            execute_db(
+                """
+                INSERT INTO Rental
+                    (customerID, bookID, rentDate, dueDate, status, quantity, totalPrice)
+                VALUES (?, ?, DATE('now'), DATE('now', '+14 days'), 'Active', ?, ?)
+                """,
+                (
+                    session["customer_id"],
+                    item["bookID"],
+                    item["quantity"],
+                    total_price
+                )
+            )
+
+        execute_db(
+            """
+            UPDATE Book
+            SET quantity = quantity - ?
+            WHERE bookID = ?
+            """,
+            (
+                item["quantity"],
+                item["bookID"]
+            )
+        )
+
+    execute_db(
+        """
+        DELETE FROM Cart
+        WHERE customerID = ?
+        """,
+        (session["customer_id"],)
+    )
+
+    return redirect(url_for("account"))
 
 if __name__ == "__main__":
     app.run(debug=True, port=5000)

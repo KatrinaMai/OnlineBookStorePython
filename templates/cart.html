@@ -7,11 +7,92 @@
 
     <title>Shopping Cart</title>
 
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
 </head>
 
 <body>
-    <!-- Testing layout-->
-    <h1>Shopping Cart</h1>
+    <header class="top-header">
+        <div class="brand">
+            <h1>{{ current_name }}'s Cart</h1>
+        </div>
+
+         <div class="header-actions">
+            
+            
+            <a href="{{ url_for('account') }}" class="user-link">
+                My Account
+            </a>
+
+            <!-- <a href="{{ url_for('logout') }}" class="logout-button">
+                Logout
+            </a> -->
+
+            <!-- <a href="{{ url_for('cart') }}" class="cart-link">
+                Cart
+                <span class="cart-count">({{ cart_count }})</span>
+            </a> -->
+        </div>
+    </header>
+
+    <table>
+        <tr>
+            <th>Item ID</th>
+            <th>Book ID</th>
+            <th>Title</th>
+            <!-- <th>Customer ID</th> -->
+            <th>Quantity</th>
+            <th>Transaction Type</th>
+            <!-- <th>Quantity</th> -->
+            <th>Price</th>
+            <!-- <th>Rent Price</th> -->
+            <th>Actions</th>
+        </tr>
+
+        {% for item in cart_items %}
+        <tr>
+            <td>{{ item.itemID }}</td>
+            <td>{{ item.bookID }}</td>
+            <td>
+                <a href="{{ url_for('book_info', book_id=item.bookID) }}">
+                    {{ item.title }}
+                </a>
+            </td>
+            <!-- <td>{{ item.customerID }}</td> -->
+            <td>{{ item.quantity }}</td>
+            <td>{{ item.transactionType }}</td>
+                
+                
+            {% if item.transactionType == "buy" %}
+                <td>${{ "%.2f"|format(item.sale_price * item.quantity) }}</td>
+            {% elif item.transactionType == "rent" %}
+                <td>${{ "%.2f"|format(item.rent_price * item.quantity) }}</td>
+            {% endif %}
+                
+            <td>
+
+            <form method="POST"
+                action="{{ url_for('cart_remove', cart_id=item.itemID) }}">
+                <button type="submit">Remove</button>
+            </form>
+
+            </td>
+        </tr>
+
+        {% endfor %}
+
+    </table>
+
+    <h1>Total: ${{ "%.2f"|format(cart_price) }} </h1>
+        
+        <a href="{{ url_for('index') }}" class="auth-button">
+            Browse Books
+        </a>
+        <p></p>
+
+        <form method="POST" action="{{ url_for('checkout') }}">
+            <button type="submit">Checkout</button>
+        <form method="POST"
 </body>
 
 </html>
