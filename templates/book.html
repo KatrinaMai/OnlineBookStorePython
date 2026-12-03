@@ -23,16 +23,10 @@
 
         <div class="header-actions">
             {% if current_user_type == "admin" %}
-            <a href="{{ url_for('admin_catalog') }}" class="user-link">
-                Catalog
-            </a>
             <a href="{{ url_for('admin_dashboard') }}" class="user-link">
                 Dashboard
             </a>
             {% else %}
-            <!-- <a href="{{ url_for('index') }}" class="user-link">
-                Bookstore
-            </a> -->
             <a href="{{ url_for('account') }}" class="user-link">
                 My Account
             </a>
@@ -45,7 +39,6 @@
 
     </header>
 
-    <!-- TODO: make look nicer -->
     <h1>{{ book.title }}</h1>
 
     <p>Author: {{ book.author }}</p>
@@ -55,74 +48,48 @@
     <p>Sale Price: ${{ "%.2f"|format(book.sale_price) }}</p>
     <p>Rental Price: ${{ "%.2f"|format(book.rent_price) }}</p>
 
+    <!-- Form to submit quantity to add to cart -->
     <form method="POST"
         action="{{ url_for('cart_add', book_id=book.bookID) }}">
 
+        <!-- Only allow up to books available -->
         <label>
             Quantity:
             <input type="number"
                 name="quantity"
                 min="1"
-                max="{{ book.quantity }}"
+                max="{{ book.quantity }}" 
                 value="1">
         </label>
 
+        <!-- Submit quantity for buy to cart -->
         <button type="submit"
                 name="transactionType"
                 value="buy">
-            Add to Cart - Buy
+            Add to Cart: Buy
         </button>
 
+        <!-- Submit quantity to rent to cart -->
         <button type="submit"
                 name="transactionType"
                 value="rent">
-            Add to Cart - Rent
+            Add to Cart: Rent
         </button>
 
     </form>
 
     <p></p>
 
-    <a href="{{ url_for('index') }}" class="auth-button">
-        Back to books
-    </a>
-
-        <!-- TODO: add ability for admin to change book info -->
-
-        <!-- <h2>Edit</h2>
-
-        <p>Rental Price: ${{ book.rent_price }}</p>
-        <input
-            type="number"
-            name="rent"
-            min="1"
-            max="{{ book.rent_price }}"
-            value="1"
-        >
-        <button type="button">Enter</button>
-
-        <p>Sale Price: ${{ book.sale_price }}</p>
-        <input
-            type="number"
-            name="sale"
-            min="1"
-            max="{{ book.sale_price }}"
-            value="1"
-        >
-        <button type="button">Enter</button>
-
-        <p></p>
-
-        <p>Available: {{ book.quantity }}</p>
-        <input
-            type="number"
-            name="quantity"
-            min="1"
-            max="{{ book.quantity }}"
-            value="1"
-        >
-        <button type="button">Enter</button> -->
-    
+    <!-- Return user back to likely source -->
+    {% if current_user_type == "admin" %}
+        <a href="{{ url_for('admin_dashboard') }}" class="auth-button">
+            Back to dashboard
+        </a>
+    {% elif current_user_type == "customer" %}
+        <a href="{{ url_for('index') }}" class="auth-button">
+            Back to books
+        </a>
+    {% endif %}
 
 </body>
 </html>

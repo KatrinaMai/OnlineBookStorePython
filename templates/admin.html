@@ -34,20 +34,21 @@
             Only administrators can view this page.
         </p>
 
-        <!--
-        <a href="{{ url_for('admin_catalog') }}" class="auth-button">
-            View Catalog
-        </a>-->
-
 <!-- Testing -->
+        <!-- 
+        Admin Editing Panel:
+            - opens when editing a specifc table entry
+        -->
         {% if edit_record %}
 
         <section class="admin-edit-panel">
 
+            <!-- Change fields based on table being edited -->
             <h2>Edit {{ edit_type|title }}</h2>
 
             <form method="post" action="{{ url_for( 'admin_edit', record_type=edit_type, record_id=edit_id ) }}">
 
+                <!-- Edit book in Book table -->
                 {% if edit_type == "book" %}
 
                 <label>
@@ -85,6 +86,7 @@
                     <input type="number" step="0.01" name="rent_price" value="{{ edit_record.rent_price }}" required>
                 </label>
 
+                <!-- Edit customer account in Customer table -->
                 {% elif edit_type == "customer" %}
 
                 <label>
@@ -115,7 +117,8 @@
                     </select>
                 </label>
 
-                {% elif edit_type == "sale"%}
+                <!-- No need to edit Sale record -->
+                <!-- {% elif edit_type == "sale"%}
 
                 <p>Sale ID: {{ edit_record.saleID }}</p>
                 <p>Book: {{ edit_record.title }}</p>
@@ -126,7 +129,7 @@
                 <label>
                     Quantity
                     <input type="number" name="quantity" value="{{ edit_record.quantity }}">
-                </label>
+                </label> -->
 
                 {% endif %}
                 <p></p>
@@ -145,6 +148,7 @@
 
         {% endif %}
 
+        <!-- Display Books table -->
         <h3>Books</h3>
 
         <table>
@@ -203,16 +207,12 @@
 
         </table>
 
-        
-
+        <!-- Adding books pannel -->
         <section class="admin-edit-panel">
 
             <h2>Add Book</h2>
 
             <form method="POST" action="{{ url_for('admin_add_book') }}">
-
-                
-
                 <label>
                     Title
                     <input name="title" required>
@@ -261,8 +261,6 @@
             </form>
 
         </section>
-
-        
 
         <!-- Add Book Modal -->
         <!-- <div class="modal fade" id="addBookModal" tabindex="-1">
@@ -341,7 +339,7 @@
 
         </div> -->
 
-
+        <!-- Display accounts  -->
         <h3>Accounts</h3>
 
         <table>
@@ -367,23 +365,23 @@
                         Edit
                     </a>
 
-                    <form method="post"
+                    <!-- <form method="post"
                         action="{{ url_for('admin_delete', record_type='customer', record_id=customer.customerID) }}"
                         onsubmit="return confirm('Delete this account?');">
 
                         <button type="submit" class="delete-btn">
                             Delete
                         </button>
-                    </form>
+                    </form> -->
 
                 </td>
             </tr>
             {% endfor %}
 
-
         </table>
 
-        <h3>Sales</h3>
+        <!-- Display sales record from Sales table -->
+        <h3>Sales Record</h3>
 
         <table>
             <tr>
@@ -426,7 +424,8 @@
             {% endfor %}
         </table>
 
-        <h3>Rentals</h3>
+        <!-- Display rental record from Rental table -->
+        <h3>Rentals Record</h3>
         <table>
             <tr>
                 <th>Status</th>
