@@ -7,11 +7,83 @@
 
     <title>Shopping Cart</title>
 
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 
 <body>
-    <!-- Testing layout-->
-    <h1>Shopping Cart</h1>
+    <header class="top-header">
+        <div class="brand">
+            <h1>{{ current_name }}'s Cart</h1>
+        </div>
+
+        <div class="header-actions">
+            <a href="{{ url_for('account') }}" class="user-link">
+                My Account
+            </a>
+        </div>
+    </header>
+
+    <!-- "Browse Books" sits here permanently at the top left, before the table or empty message -->
+    <div class="top-navigation" style="margin: 1.5rem 0;">
+        <a href="{{ url_for('index') }}" class="btn btn-secondary">
+            ← Browse Books
+        </a>
+    </div>
+
+    <!-- If items in cart, display Cart table -->
+    {% if cart_items %}
+    <table>
+        <tr>
+            <th>Title</th>
+            <th>Quantity</th>
+            <th>Price</th>
+            <th>Transaction</th>
+            <th>Actions</th>
+        </tr>
+
+        {% for item in cart_items %}
+        <tr>
+            <td>
+                <a href="{{ url_for('book_info', book_id=item.bookID) }}">
+                    {{ item.title }}
+                </a>
+            </td>
+            <td>{{ item.quantity }}</td>
+
+            {% if item.transactionType == "buy" %}
+            <td>${{ "%.2f"|format(item.sale_price * item.quantity) }}</td>
+            {% elif item.transactionType == "rent" %}
+            <td>${{ "%.2f"|format(item.rent_price * item.quantity) }}</td>
+            {% endif %}
+
+            <td>{{ item.transactionType }}</td>
+            <td>
+                <form method="POST" action="{{ url_for('cart_remove', cart_id=item.itemID) }}" class="delete-btn">
+                    <button type="submit" class="btn-remove">Remove</button>
+                </form>
+            </td>
+        </tr>
+
+        {% endfor %}
+
+    </table>
+
+    <!-- Display cart total -->
+    <h2>Total: ${{ "%.2f"|format(cart_price) }} </h2>
+
+    <div class="cart-actions">
+        <form method="POST" action="{{ url_for('checkout') }}" style="display: inline; margin: 0;">
+            <button type="submit" class="btn btn-primary">Proceed to Checkout</button>
+        </form>
+    </div>
+
+    {% else %}
+
+    <!-- If no items in cart, display message -->
+    <h2>No items in cart</h2>
+
+    {% endif %}
+
 </body>
 
 </html>

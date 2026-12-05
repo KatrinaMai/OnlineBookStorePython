@@ -34,17 +34,13 @@
                 My Account
             </a>
 
-            <!--
+
             <a href="{{ url_for('cart') }}" class="cart-link">
                 Cart
                 <span class="cart-count">({{ cart_count }})</span>
-            </a> -->
+            </a>
 
             {% endif %}
-
-            <!-- <a href="{{ url_for('logout') }}" class="user-link">
-                Logout
-            </a> -->
 
             {% else %}
             <a href="{{ url_for('login') }}" class="user-link">
@@ -54,14 +50,56 @@
                 Create Account
             </a>
             {% endif %}
-
-            <!-- <a href="{{ url_for('cart') }}" class="cart-link">
-                Cart
-                <span class="cart-count">({{ cart_count }})</span>
-            </a> -->
         </div>
 
     </header>
+
+    <!--
+    Display a list of book 
+    If customer is logged in:
+        - book titles become clickable pages
+        - displays book quantity 
+    -->
+    <div class="book-list">
+        <h2>Catalog</h2>
+        <table>
+            <tr>
+                <!-- <th>ID</th> -->
+                <th>Title</th>
+                <th>Author</th>
+                <th>Publisher</th>
+                <th>Year</th>
+                {% if logged_in %}
+                <th>Qty</th>
+                {% endif %}
+                <th>Sale Price</th>
+                <th>Rent Price</th>
+
+            </tr>
+            {% for book in books %}
+            <tr>
+                <td>
+                    {% if logged_in %}
+                    <a href="{{ url_for('book_info', book_id=book['bookID']) }}">
+                        {{ book.title }}
+                    </a>
+                    {% else %}
+                    {{ book.title }}
+                    {% endif %}
+                </td>
+                <td>{{ book.author }}</td>
+                <td>{{ book.publisher }}</td>
+                <td>{{ book.year }}</td>
+                {% if logged_in %}
+                <td>{{ book.quantity }}</td>
+                {% endif %}
+                <td>${{ "%.2f"|format(book.sale_price) }}</td>
+                <td>${{ "%.2f"|format(book.rent_price) }}</td>
+
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
 
     <!--Display the 3 best-selling books-->
     <div class="best-selling">
@@ -77,42 +115,6 @@
                 <img src="{{ url_for('static', filename='images/the-odyssey.jpg') }}" alt="Book 3 cover" />
             </li>
         </ul>
-    </div>
-
-
-    <!--Display a list of book -->
-    <div class="book-list">
-        <h2>List of Books</h2>
-        <table>
-            <tr>
-                <th>ID</th>
-                <th>Title</th>
-                <th>Author</th>
-                <th>Publisher</th>
-                <th>Year</th>
-                <th>Sale Price</th>
-                <th>Rent Price</th>
-            </tr>
-            {% for book in books %}
-            <tr>
-                <td>{{ book.bookID }}</td>
-                <td>
-                    {% if logged_in %}
-                    <a href="{{ url_for('book_info', book_id=book['bookID']) }}">
-                        {{ book.title }}
-                    </a>
-                    {% else %}
-                    {{ book.title }}
-                    {% endif %}
-                </td>
-                <td>{{ book.author }}</td>
-                <td>{{ book.publisher }}</td>
-                <td>{{ book.year }}</td>
-                <td>${{ book.sale_price }}</td>
-                <td>${{ book.rent_price }}</td>
-            </tr>
-            {% endfor %}
-        </table>
     </div>
 
 

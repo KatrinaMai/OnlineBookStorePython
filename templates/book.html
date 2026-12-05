@@ -23,16 +23,10 @@
 
         <div class="header-actions">
             {% if current_user_type == "admin" %}
-            <a href="{{ url_for('admin_catalog') }}" class="user-link">
-                Catalog
-            </a>
             <a href="{{ url_for('admin_dashboard') }}" class="user-link">
                 Dashboard
             </a>
             {% else %}
-            <a href="{{ url_for('index') }}" class="user-link">
-                Bookstore
-            </a>
             <a href="{{ url_for('account') }}" class="user-link">
                 My Account
             </a>
@@ -45,70 +39,56 @@
 
     </header>
 
-    <!-- TODO: make look nicer -->
     <h1>{{ book.title }}</h1>
 
     <p>Author: {{ book.author }}</p>
     <p>Publisher: {{ book.publisher }}</p>
     <p>Year: {{ book.year }}</p>
     <p>Available: {{ book.quantity }}</p>
-    <p>Sale Price: ${{ book.sale_price }}</p>
-    <p>Rental Price: ${{ book.rent_price }}</p>
+    <p>Sale Price: ${{ "%.2f"|format(book.sale_price) }}</p>
+    <p>Rental Price: ${{ "%.2f"|format(book.rent_price) }}</p>
 
-    {% if logged_in %}
+    <!-- Form to submit quantity to add to cart -->
+    <form method="POST"
+        action="{{ url_for('cart_add', book_id=book.bookID) }}">
 
-        {% if current_user_type == "customer" %}
+        <!-- Only allow up to books available -->
+        <label>
+            Quantity:
+            <input type="number"
+                name="quantity"
+                min="1"
+                max="{{ book.quantity }}" 
+                value="1">
+        </label>
 
-        <label>Quantity:</label>
-        <input
-            type="number"
-            name="quantity"
-            min="1"
-            max="{{ book.quantity }}"
-            value="1"
-        >
+        <!-- Submit quantity for buy to cart -->
+        <button type="submit"
+                name="transactionType"
+                value="buy">
+            Add to Cart: Buy
+        </button>
 
-        <!-- TODO: add ability for user to add to cart -->
-        <button type="button">Rent</button>
-        <button type="button">Buy</button>
-        
-        {% else %} 
-        <!-- TODO: add ability for admin to change book info -->
+        <!-- Submit quantity to rent to cart -->
+        <button type="submit"
+                name="transactionType"
+                value="rent">
+            Add to Cart: Rent
+        </button>
 
-        <h2>Edit</h2>
+    </form>
 
-        <p>Rental Price: ${{ book.rent_price }}</p>
-        <input
-            type="number"
-            name="rent"
-            min="1"
-            max="{{ book.rent_price }}"
-            value="1"
-        >
-        <button type="button">Enter</button>
+    <p></p>
 
-        <p>Sale Price: ${{ book.sale_price }}</p>
-        <input
-            type="number"
-            name="sale"
-            min="1"
-            max="{{ book.sale_price }}"
-            value="1"
-        >
-        <button type="button">Enter</button>
-
-        <p></p>
-
-        <p>Available: {{ book.quantity }}</p>
-        <input
-            type="number"
-            name="quantity"
-            min="1"
-            max="{{ book.quantity }}"
-            value="1"
-        >
-        <button type="button">Enter</button>
-        {% endif %}
+    <!-- Return user back to likely source -->
+    {% if current_user_type == "admin" %}
+        <a href="{{ url_for('admin_dashboard') }}" class="auth-button">
+            Back to dashboard
+        </a>
+    {% elif current_user_type == "customer" %}
+        <a href="{{ url_for('index') }}" class="auth-button">
+            Back to books
+        </a>
     {% endif %}
 
 </body>

@@ -16,25 +16,17 @@
     <header class="top-header">
         <div class="brand">
             <h1>{{ current_name }}'s Dashboard</h1>
-            <!-- <span>Welcome, {{ current_name }}!</span> -->
         </div>
 
          <div class="header-actions">
             <a href="{{ url_for('logout') }}" class="logout-button">
                 Logout
             </a>
-
-            <!-- <a href="{{ url_for('cart') }}" class="cart-link">
-                Cart
-                <span class="cart-count">({{ cart_count }})</span>
-            </a> -->
         </div>
     </header>
 
     <main class="admin-container">
-        <!-- <a href="{{ url_for('account_catalog') }}" class="user-link">
-            View Catalog
-        </a> -->
+        <!-- Display customer account information and action buttons -->
         <section class="account-card">
 
             <h2>Welcome, {{ customer.firstName }}!</h2>
@@ -56,12 +48,14 @@
 
                 <a href="{{ url_for('cart') }}" class="auth-button">
                     View Cart
+                    <span class="cart-count">({{ cart_count }})</span>
                 </a>
             </div>
 
         </section>
 
-        <h3>Rentals</h3>
+        <!-- Display Customer Rental Record  -->
+        <h3>Rental Record</h3>
         
         <table>
             <tr>
@@ -85,8 +79,8 @@
             {% endfor %}
         </table>
 
-        <h3>Purchases</h3>
-        <!-- Sale (customerID, bookID, saleDate, totalPrice, quantity) VALUES -->
+        <!-- Display Customer Sale Record -->
+        <h3>Purchase History</h3>
         <table>
             <tr>
                 <th>Book</th>

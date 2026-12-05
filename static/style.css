@@ -13,9 +13,11 @@ body {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 22px 7%;
+    padding: 22px;
     background: #ffffff;
     border-bottom: 1px solid #e8e3dc;
+    margin: -30px;
+    margin-bottom: 30px;
 }
 
 .header-brand {
@@ -147,10 +149,10 @@ tr:nth-child(even) {
 
 .auth-button {
     display: inline-block;
-    margin-top: 25px;
+    /* margin-top: 25px; */
     padding: 12px 20px;
     color: #ffffff;
-    background-color: #243b32;
+    background-color: #8f3832;
     border: none;
     border-radius: 5px;
     font-size: 15px;
@@ -161,7 +163,7 @@ tr:nth-child(even) {
 }
 
 .auth-button:hover {
-    background-color: #365b4b;
+    background-color: #8f3832;
 }
 
 .auth-footer {
@@ -188,9 +190,28 @@ tr:nth-child(even) {
     margin-top: 25px;
 }
 
-.logout-button {
+.login-button {
     display: inline-block;
     margin-top: 25px;
+    padding: 12px 20px;
+    color: #ffffff;
+    background-color: #243b32;
+    border: none;
+    border-radius: 5px;
+    font-size: 15px;
+    font-weight: bold;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.login-button:hover {
+    background-color: #365b4b;
+}
+
+.logout-button {
+    display: inline-block;
+    /* margin-top: 25px; */
     padding: 12px 20px;
     color: #ffffff;
     background-color: #b54b42;
@@ -244,16 +265,28 @@ tr:nth-child(even) {
 
 /* styling for the admin dashboard */
 .admin-container {
-    width: 86%;
-    margin: 50px auto;
-    padding: 30px;
-    background-color: #ffffff;
+    /* width: 86%; */
+    /* margin: 50px auto; */
+    padding: 10px;
+    /* background-color: #ffffff; */
     border-radius: 10px;
 }
 
 .admin-container h3 {
     margin-top: 35px;
     color: #243b32;
+}
+
+.admin-edit-panel {
+    width: 100%;
+    padding-left: 35px;
+    padding-right: 35px;
+    padding-bottom: 30px;
+    padding-top: 10px;
+    background: #ffffff;
+    border: 1px solid #dddddd;
+    border-radius: 10px;
+    box-shadow: 0 5px 16px rgba(0, 0, 0, 0.08);
 }
 
 .admin-actions {
@@ -264,6 +297,25 @@ tr:nth-child(even) {
 
 .admin-actions form {
     margin: 0;
+}
+
+.save-button {
+    display: inline-block;
+    /* margin-top: 25px; */
+    padding: 12px 20px;
+    color: #ffffff;
+    background-color: #243b32;
+    border: none;
+    border-radius: 5px;
+    font-size: 15px;
+    font-weight: bold;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.save-button:hover {
+    background-color: #365b4b;
 }
 
 .delete-btn {
@@ -277,4 +329,53 @@ tr:nth-child(even) {
 .delete-btn:hover {
     color: #a71d2a;
     text-decoration: underline;
+}
+
+
+.cart-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+    margin-top: 2rem;
+    flex-wrap: wrap;
+}
+
+.btn {
+    padding: 0.75rem 1.5rem;
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: 6px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    border: 2px solid transparent;
+    display: inline-block;
+    text-align: center;
+}
+
+.btn-primary {
+    background-color: #2563eb;
+    color: white;
+    border-color: #2563eb;
+}
+
+.btn-secondary {
+    background-color: transparent;
+    color: #b60289;
+    border-color: #b60289;
+}
+
+.btn-remove {
+    background-color: whitesmoke;
+    color: red;
+    border: 1.5px solid gray;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    border-radius: 5px;
+}
+
+.btn-remove:hover {
+    background-color: #d6bebe;
 }
