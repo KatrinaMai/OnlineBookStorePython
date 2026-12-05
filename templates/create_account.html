@@ -28,6 +28,17 @@
         <section class="auth-card">
 
             <h2>Create Account</h2>
+            <!--Display account-creation warnings. -->
+            {% with messages = get_flashed_messages() %}
+            {% if messages %}
+            <div class="form-message">
+                {% for message in messages %}
+                <p>{{ message }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
+
             <p>Register to use the bookstore.</p>
 
             <form method="POST" action="{{ url_for('create_account') }}">

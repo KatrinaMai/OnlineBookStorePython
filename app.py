@@ -62,18 +62,18 @@ def logout():
     return redirect(url_for("index"))
 
 
-# Display the login page and processes login submissions.
 @app.route("/login", methods=["GET", "POST"])
 def login():
     """
     This method handles login process via GET and POST methods.
+    Shows a warning when the username or password is incorrect.
     Redirects admin to the admin dashboard, and customer to their account page.
     """
 
     if request.method == "POST":
-        username = request.form["username"].strip()
-        password = request.form["password"]
-
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+        
         customer = query_db(
             """
             SELECT * 
@@ -82,10 +82,6 @@ def login():
             """,
             (username,), one=True
         )
-
-        print("CUSTOMER:", customer)
-        if customer:
-            print("TYPE:", repr(customer["type"]))
 
         if customer and customer["password"] == password:
             # store the user's information in the session
@@ -98,30 +94,34 @@ def login():
                 return redirect(url_for("admin_dashboard"))
 
             return redirect(url_for("account"))
+        flash("Incorrect username or password.")
         
     return render_template("login.html")
 
-# Displays the create-account page and processes registration.
+
 @app.route("/create-account", methods=["GET", "POST"])
 def create_account():
     """
     This method handles sign in account process.
-    Validate form data, check for duplicate usernames, and inserts the new user.
+    Validate form data, check for duplicate usernames, 
+    warns users when the username is already used.
+    and inserts the new user.
     """
 
     if request.method == "POST":
-        username = request.form["username"].strip()
-        password = request.form["password"]
-        confirm_password = request.form["confirm_password"]
-        first_name = request.form["firstName"].strip()
-        last_name = request.form["lastName"].strip()
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+        confirm_password = request.form.get("confirm_password", "")
+        first_name = request.form.get("firstName", "").strip()
+        last_name = request.form.get("lastName", "").strip()
+
 
         if not username or not password or not first_name or not last_name:
-            flash("Please fill in all required fields.", "error")
+            flash("Please fill in all required fields.")
             return render_template("create_account.html")
 
         if password != confirm_password:
-            flash("Passwords do not match. Please try again.", "error")
+            flash("Passwords do not match. Please try again.")
             return render_template("create_account.html")
 
         existing_customer = query_db(
@@ -134,6 +134,10 @@ def create_account():
         )
 
         if existing_customer:
+            flash(
+                "This username is already being used. "
+                "Please choose another username."
+            )
             return render_template("create_account.html")
 
         # Insert a new customer into the database
@@ -146,11 +150,12 @@ def create_account():
             (username, password, first_name, last_name, "customer")
         )
 
+        flash("Account created successfully. Please log in.")
         return redirect(url_for("login"))
 
     return render_template("create_account.html")
 
-# Displays the logged-in user's account page.
+
 @app.route("/account")
 def account():
     """

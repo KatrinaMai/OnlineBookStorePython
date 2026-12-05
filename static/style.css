@@ -379,3 +379,18 @@ tr:nth-child(even) {
 .btn-remove:hover {
     background-color: #d6bebe;
 }
+
+/* Style warning and success messages on login forms. */
+.form-message {
+    margin: 15px 0;
+    padding: 10px 14px;
+    border: 1px solid #dc2626;
+    border-radius: 5px;
+    background-color: #fee2e2;
+    color: #b91c1c;
+    font-weight: bold;
+}
+
+.form-message p {
+    margin: 0;
+}
