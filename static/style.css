@@ -394,3 +394,24 @@ tr:nth-child(even) {
 .form-message p {
     margin: 0;
 }
+
+
+.out-of-stock-message {
+    color: #b91c1c;
+    background-color: #fee2e2;
+    border: 1px solid #ef4444;
+    padding: 12px;
+    border-radius: 5px;
+    font-weight: bold;
+    max-width: 400px;
+}
+
+
+button:disabled {
+    background-color: #9ca3af;
+    color: white;
+    cursor: not-allowed;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 4px;
+}

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html>
+
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -49,32 +50,39 @@
     <p>Rental Price: ${{ "%.2f"|format(book.rent_price) }}</p>
 
     <!-- Form to submit quantity to add to cart -->
-    <form method="POST"
-        action="{{ url_for('cart_add', book_id=book.bookID) }}">
+    <form method="POST" action="{{ url_for('cart_add', book_id=book.bookID) }}">
 
         <!-- Only allow up to books available -->
-        <label>
+
+        {% if book.quantity|int > 0 %}
+        <label for="quantity">
             Quantity:
-            <input type="number"
-                name="quantity"
-                min="1"
-                max="{{ book.quantity }}" 
-                value="1">
         </label>
+        <input type="number" id="quantity" name="quantity" min="1" max="{{ book.quantity }}" value="1">
 
         <!-- Submit quantity for buy to cart -->
-        <button type="submit"
-                name="transactionType"
-                value="buy">
+        <button type="submit" name="transactionType" value="buy">
             Add to Cart: Buy
         </button>
 
         <!-- Submit quantity to rent to cart -->
-        <button type="submit"
-                name="transactionType"
-                value="rent">
+        <button type="submit" name="transactionType" value="rent">
             Add to Cart: Rent
         </button>
+
+        {% else %}
+        <p class="out-of-stock-message">
+            Sorry, this book is currently out of stock.
+        </p>
+        <button type="button" disabled>
+            Add to Cart: Buy
+        </button>
+
+        <!-- Submit quantity to rent to cart -->
+        <button type="button" disabled>
+            Add to Cart: Rent
+        </button>
+        {% endif %}
 
     </form>
 
@@ -82,14 +90,15 @@
 
     <!-- Return user back to likely source -->
     {% if current_user_type == "admin" %}
-        <a href="{{ url_for('admin_dashboard') }}" class="auth-button">
-            Back to dashboard
-        </a>
+    <a href="{{ url_for('admin_dashboard') }}" class="auth-button">
+        Back to dashboard
+    </a>
     {% elif current_user_type == "customer" %}
-        <a href="{{ url_for('index') }}" class="auth-button">
-            Back to books
-        </a>
+    <a href="{{ url_for('index') }}" class="auth-button">
+        Back to books
+    </a>
     {% endif %}
 
 </body>
+
 </html>
