@@ -5,12 +5,19 @@ PATH = os.path.dirname(os.path.abspath(__file__))
 BOOKSTORE_DB = os.path.join(PATH, "bookstore.db")
 
 def get_db_connection():
+    """
+    This method creates and returns a connection to 
+    the SQLite bookstore database.
+    """
     conn = sqlite3.connect(BOOKSTORE_DB)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON;")
     return conn
 
 def init_db():
+    """
+    This method initializes the database if it does not exist.
+    """
     schema_path = os.path.join(PATH, "create_schema.sql")
     data_path = os.path.join(PATH, "initialize_data.sql")
     
@@ -36,16 +43,26 @@ def init_db():
     conn.close()
 
 def query_db(query, args=(), one=False):
+    """
+    This method executes a query operation (SELECT), and returns all matching rows as a list
+    or a single row if 'one' is set to True
+    """
     conn = get_db_connection()
     try:
         cur = conn.cursor()
         cur.execute(query, args)
-        rv = cur.fetchall()
-        return (rv[0] if rv else None) if one else rv
+        rows = cur.fetchall()
+        # if one=True, returns the first row or None if empty
+        # if one=False, returns the full list of rows
+        return (rows[0] if rows else None) if one else rows
     finally:
         conn.close()
 
 def execute_db(query, args=()):
+    """
+    This method executes update operations (INSERT, UPDATE, DELETE),
+    and commit the transaction to the database.
+    """
     conn = get_db_connection()
     try:
         cur = conn.cursor()
