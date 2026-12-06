@@ -45,9 +45,26 @@ def inject_global():
 def index():
     """
     This method displays the home page, listing all available books.
+    Allows to search books by book title and its author
     """
 
-    allBooks = query_db("SELECT * FROM Book")
+    search_query = request.args.get("q", "").strip()
+
+    if search_query:
+        search_pattern = f"%{search_query}%"
+        allBooks = query_db(
+            """
+            SELECT *
+            FROM Book
+            WHERE LOWER(title) LIKE LOWER(?)
+                OR LOWER(author) LIKE LOWER(?)
+            ORDER BY title
+            """,
+            (search_pattern, search_pattern)
+        )
+    else:
+        allBooks = query_db("SELECT * FROM Book ORDER BY title")
+
     return render_template("index.html", books=allBooks)
 
 

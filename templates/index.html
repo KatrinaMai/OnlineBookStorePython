@@ -62,6 +62,16 @@
     -->
     <div class="book-list">
         <h2>Catalog</h2>
+
+        <form method="get" action="{{ url_for('index') }}">
+            <input name="q" value="{{ search_query }}" placeholder="Enter a book title or author">
+            <button type="submit">Search</button>
+        </form>
+
+        {% if search_query and not books %}
+        <p>None: no books matched “{{ search_query }}”.</p>
+        {% endif %}
+
         <table>
             <tr>
                 <!-- <th>ID</th> -->
