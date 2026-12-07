@@ -502,38 +502,6 @@ def admin_edit(record_type, record_id):
     )
 
 
-@app.post("/admin/<record_type>/<int:record_id>/delete")
-def admin_delete(record_type, record_id):
-    """
-    This method allows administrators to delete a specific record 
-    by type and ID.
-    """
-
-    denied = admin_only()
-    if denied:
-        return denied
-
-    if record_type not in ADMIN_EDIT_FIELDS:
-        return redirect(url_for("admin_dashboard"))
-
-    table, id_column, fields = ADMIN_EDIT_FIELDS[record_type]
-
-    try:
-        execute_db(
-            f"""
-            DELETE FROM {table}
-            WHERE {id_column} = ?
-            """,
-            (record_id,)
-        )
-
-    except sqlite3.IntegrityError:
-        flash(
-            "Cannot deleted."
-        )
-
-    return redirect(url_for("admin_dashboard"))
-
 @app.route("/admin/books/add", methods=["POST"])
 def admin_add_book():
     """
@@ -586,7 +554,7 @@ def admin_add_book():
 
     return redirect(url_for("admin_dashboard"))
 
-# 
+
 @app.route("/cart")
 def cart():
     """
